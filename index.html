@@ -1,0 +1,131 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>EcoCash-style Loan Demo</title>
+<style>
+:root{--blue:#1768c5;--royal:#596bd0;--purple:#a34fc4;--ink:#222;--muted:#777;--line:#ddd;--soft:#f5f7fa;--red:#c82020}
+*{box-sizing:border-box}body{margin:0;background:#eee;font-family:Arial,Helvetica,sans-serif;color:var(--ink)}
+header{height:76px;background:#fff;display:flex;align-items:center;justify-content:space-between;padding:0 22px;box-shadow:0 2px 8px #0001}
+.logo{font-size:28px;font-weight:800;color:var(--blue)}.logo span{color:#d43e52}
+.demo{font-size:11px;font-weight:700;color:#fff;background:#b42318;padding:6px 9px;border-radius:5px;letter-spacing:.4px}
+main{max-width:650px;margin:28px auto;padding:0 14px 40px}
+.panel{background:#fff;border-radius:20px;padding:28px 24px;box-shadow:0 4px 15px #0000000d}
+h1{text-align:center;font-size: thirty; font-size:30px;margin:8px 0 12px}
+.sub{text-align:center;color:#888;font-size:18px;margin:0 0 28px}
+.calc,.summary{background:#f6f7f9;border-radius:14px;padding:22px;margin:24px 0}
+h2{font-size:23px;margin:0 0 24px}
+.field{margin:0 0 24px}.field label{display:block;font-size:17px;font-weight:700;margin:0 0 10px}
+input,select,textarea{width:100%;padding:18px 16px;border:1px solid #d2d2d2;border-radius:10px;font-size:18px;background:#fff;color:#333}
+textarea{min-height:110px;resize:vertical}
+input[type=range]{padding:0;accent-color:var(--royal)}
+.rangehead{display:flex;justify-content:space-between;color:#555;font-size:17px;margin-bottom:12px}.rangeends{display:flex;justify-content:space-between;color:#888;font-size:14px}
+.payment{display:flex;justify-content:space-between;align-items:center;background:#fff;border:1px solid #ddd;border-radius:12px;padding:20px;margin-top:25px;font-size:17px}.payment strong{font-size:30px;color:var(--royal)}
+button{border:0;border-radius:11px;padding:18px 20px;font-size:18px;font-weight:700;cursor:pointer;width:100%;margin-top:12px}
+.primary{color:#fff;background:linear-gradient(110deg,var(--royal),var(--purple))}
+.secondary{background:#e6e6e6;color:#555}.blue{background:var(--blue);color:white}
+.progress{display:flex;gap:12px;max-width:350px;margin:55px auto 65px}.progress i{height:7px;background:#ddd;border-radius:8px;flex:1}.progress i.active{background:var(--royal)}
+.row{display:flex;gap:12px}.row>*{flex:1}
+.summary h2{margin-bottom:18px}.sumline{display:flex;justify-content:space-between;padding:16px 0;border-bottom:1px solid #ddd;color:#777;font-size:17px}.sumline strong{color:#222}
+.center{text-align:center}.back{display:inline-block;margin-bottom:12px;color:#555;cursor:pointer}
+.loginbox{padding:30px 0}.pinrow,.otp{display:flex;justify-content:center;gap:10px;margin:28px 0}.pinrow input,.otp input{width:54px;height:62px;text-align:center;padding:0;font-size:24px;border:2px solid var(--blue)}
+.notice{background:#fff7e6;border:1px solid #f0d18a;color:#785600;padding:12px;border-radius:9px;font-size:13px;margin:14px 0}
+.footer{background:var(--blue);color:#fff;text-align:center;padding:35px 15px;border-radius:0 0 35px 35px;margin-top:30px}
+.modalback{position:fixed;inset:0;background:#0008;display:flex;align-items:center;justify-content:center;padding:20px}
+.modal{background:#fff;border-radius:22px;padding:28px 22px;max-width:430px;width:100%;text-align:center;box-shadow:0 10px 35px #0003}
+.modal h2{color:var(--red);font-size:27px;margin:5px 0 18px}.modal p{color:#666;font-size:17px;line-height:1.5}
+.modal button{background:var(--red);color:white}
+.hidden{display:none!important}
+.spinner{width:110px;height:110px;border:13px solid #b8c1ef;border-right-color:transparent;border-radius:50%;margin:25px auto;animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media(max-width:480px){main{margin:18px auto}.panel{padding:24px 18px}h1{font-size:27px}.row{gap:8px}.pinrow input,.otp input{width:45px;height:56px}}
+</style>
+</head>
+<body>
+<header><div class="logo">Eco<span>Cash</span></div><div class="demo">DEMO ONLY · NOT OFFICIAL</div></header>
+<main>
+<section id="home" class="panel">
+<h1>Get Your Loan Approved Fast</h1><p class="sub">Quick approval · Competitive rates · Flexible terms</p>
+<div class="calc"><h2>Loan Calculator</h2>
+<div class="rangehead"><span>Loan Amount</span><strong id="amountText">$5,000</strong></div>
+<input id="amount" type="range" min="100" max="5000" step="100" value="5000"><div class="rangeends"><span>$100</span><span>$5,000</span></div>
+<div style="height:28px"></div>
+<div class="rangehead"><span>Loan Term</span><strong id="termText">12 months</strong></div>
+<input id="term" type="range" min="6" max="60" step="6" value="12"><div class="rangeends"><span>6 months</span><span>60 months</span></div>
+<div class="payment"><span>Monthly Payment</span><strong id="payment">$450</strong></div>
+</div><button class="primary" onclick="show('step1')">APPLY NOW</button>
+</section>
+
+<section id="step1" class="panel hidden">
+<div class="center"><h1>Loan Application</h1><p class="sub">Step 1 of 3</p></div><div class="progress"><i class="active"></i><i></i><i></i></div>
+<div class="field"><label>Loan Type</label><select id="loanType"><option>Personal Loan</option><option>Education Loan</option><option>Business Loan</option></select></div>
+<div class="field"><label>Loan Amount ($)</label><input id="loanAmount" type="number" value="5000" min="100"></div>
+<div class="field"><label>Loan Term</label><select id="loanTerm"><option>6 Months</option><option selected>12 Months</option><option>18 Months</option><option>24 Months</option><option>36 Months</option><option>60 Months</option></select></div>
+<div class="field"><label>Purpose of Loan</label><textarea id="purpose" placeholder="What will you use the loan for?"></textarea></div>
+<button class="primary" onclick="toStep2()">NEXT</button>
+</section>
+
+<section id="step2" class="panel hidden">
+<div class="center"><h1>Loan Application</h1><p class="sub">Step 2 of 3</p></div><div class="progress"><i class="active"></i><i class="active"></i><i></i></div>
+<div class="field"><label>First Name</label><input id="first" placeholder="John"></div>
+<div class="field"><label>Last Name</label><input id="last" placeholder="Doe"></div>
+<div class="field"><label>Email Address</label><input id="email" type="email" placeholder="john.doe@example.com"></div>
+<div class="field"><label>Phone Number</label><div class="row"><input value="+263" readonly style="max-width:100px;font-weight:bold"><input id="phone" inputmode="numeric" placeholder="123456789"></div><small>Enter 9–10 digits (e.g., 123456789)</small></div>
+<button class="secondary" onclick="show('step1')">PREVIOUS</button><button class="primary" onclick="toStep3()">NEXT</button>
+</section>
+
+<section id="step3" class="panel hidden">
+<div class="center"><h1>Loan Application</h1><p class="sub">Step 3 of 3</p></div><div class="progress"><i class="active"></i><i class="active"></i><i class="active"></i></div>
+<div class="field"><label>Employment Status</label><select id="employment"><option>Employed</option><option>Self-employed</option><option>Student</option><option>Unemployed</option></select></div>
+<div class="field"><label>Annual Income ($)</label><input id="income" type="number" placeholder="50,000"></div>
+<div class="summary"><h2>Application Summary</h2>
+<div class="sumline"><span>Loan Amount:</span><strong id="sumAmount">$300</strong></div>
+<div class="sumline"><span>Loan Term:</span><strong id="sumTerm">6 Months</strong></div>
+<div class="sumline"><span>Purpose:</span><strong id="sumPurpose">Education</strong></div>
+<div class="sumline" style="border:0"><span>Applicant:</span><strong id="sumApplicant">Applicant name</strong></div></div>
+<button class="secondary" onclick="show('step2')">PREVIOUS</button><button class="primary" onclick="show('demoLogin')">SUBMIT DEMO APPLICATION</button>
+</section>
+
+<section id="demoLogin" class="panel hidden">
+<div class="center"><h1>Demo Login</h1><p class="sub">Test screen only — no wallet connection</p></div>
+<div class="notice">This is a visual prototype. Do not enter a real EcoCash PIN, password, or financial credential. No data is sent or stored.</div>
+<div class="field"><label>Demo phone number</label><input value="+263 000000000" readonly></div>
+<label style="font-weight:bold">Enter test PIN (4 digits)</label>
+<div class="pinrow"><input maxlength="1" inputmode="numeric" class="pin"><input maxlength="1" inputmode="numeric" class="pin"><input maxlength="1" inputmode="numeric" class="pin"><input maxlength="1" inputmode="numeric" class="pin"></div>
+<button class="primary" onclick="checkPin()">LOGIN TO DEMO</button>
+</section>
+
+<section id="processing" class="panel hidden center"><div class="spinner"></div><h1>Processing...</h1><p class="sub">Preparing demo verification...</p></section>
+
+<section id="otpPage" class="panel hidden">
+<h1 style="text-align:left">Demo OTP Verification</h1><p class="sub" style="text-align:left">Enter the six-digit test code shown below.</p>
+<div class="notice">DEMO CODE: 123456. No SMS is sent. This page does not verify real phone ownership.</div>
+<div class="otp"><input maxlength="1" inputmode="numeric" class="otpDigit"><input maxlength="1" inputmode="numeric" class="otpDigit"><input maxlength="1" inputmode="numeric" class="otpDigit"><input maxlength="1" inputmode="numeric" class="otpDigit"><input maxlength="1" inputmode="numeric" class="otpDigit"><input maxlength="1" inputmode="numeric" class="otpDigit"></div>
+<p class="center" id="resend">Demo verification code is available immediately.</p>
+<button class="primary" onclick="checkOtp()">SUBMIT</button>
+</section>
+
+<section id="otpProcessing" class="panel hidden center"><div class="spinner"></div><h1>Verifying demo code</h1><p class="sub">Please wait...</p></section>
+<section id="success" class="panel center hidden"><h1>Demo complete</h1><p class="sub">The test PIN and OTP were accepted. No loan application was submitted and no wallet was accessed.</p><button class="primary" onclick="location.reload()">START AGAIN</button></section>
+</main>
+<div class="footer">© 2026 · Demonstration interface only</div>
+<div id="modal" class="modalback hidden"><div class="modal"><h2 id="modalTitle">Wrong PIN!</h2><p id="modalText">Incorrect test PIN. Please try again.</p><button onclick="closeModal()">OK</button></div></div>
+<script>
+const pages=['home','step1','step2','step3','demoLogin','processing','otpPage','otpProcessing','success'];
+function show(id){pages.forEach(p=>document.getElementById(p).classList.toggle('hidden',p!==id));window.scrollTo(0,0)}
+function money(n){return '$'+Number(n).toLocaleString('en-US')}
+function updateCalc(){let a=+amount.value,t=+term.value;amountText.textContent=money(a);termText.textContent=t+' months';payment.textContent=money(Math.round(a*1.08/t))}
+amount.addEventListener('input',updateCalc);term.addEventListener('input',updateCalc);updateCalc();
+function toStep2(){loanAmount.value=amount.value;loanTerm.value=term.value+' Months';show('step2')}
+function toStep3(){if(!first.value.trim()||!last.value.trim()||!email.value.trim()||!phone.value.trim()){alert('Please complete the demo applicant details.');return}
+sumAmount.textContent=money(loanAmount.value);sumTerm.textContent=loanTerm.value;sumPurpose.textContent=purpose.value||'Not specified';sumApplicant.textContent=first.value+' '+last.value;show('step3')}
+function modal(title,msg){modalTitle.textContent=title;modalText.textContent=msg;document.getElementById('modal').classList.remove('hidden')}
+function closeModal(){document.getElementById('modal').classList.add('hidden')}
+function checkPin(){let v=[...document.querySelectorAll('.pin')].map(x=>x.value).join('');if(v!=='1234'){modal('Wrong PIN!','Incorrect demo PIN. Please check the test PIN and try again.');return}
+show('processing');setTimeout(()=>show('otpPage'),1200)}
+function checkOtp(){let v=[...document.querySelectorAll('.otpDigit')].map(x=>x.value).join('');if(v!=='123456'){modal('Wrong code!','The demo OTP is incorrect. Check the test code and try again.');return}
+show('otpProcessing');setTimeout(()=>show('success'),1200)}
+document.querySelectorAll('.pin,.otpDigit').forEach((el,i,arr)=>el.addEventListener('input',()=>{el.value=el.value.replace(/\D/g,'').slice(0,1);if(el.value&&arr[i+1])arr[i+1].focus()}));
+</script>
+</body></html>
